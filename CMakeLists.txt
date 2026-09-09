@@ -96,8 +96,8 @@ if(MSVC)
     endif()
 
     target_compile_options(Dispenser PRIVATE
-            $<$<CONFIG:Release>:/fp:fast /Ox /Ob2 /Oi /Ot /GS- /Gy /Zc:rvalueCast>
-            $<$<CONFIG:Debug>:/MP /Zi /Od /GS- /Gm- /fsanitize=address>
+            $<$<CONFIG:Release>:/fp:fast /Ox /Ob2 /Oi /Ot /GS /Gy /Zc:rvalueCast>
+            $<$<CONFIG:Debug>:/MP /Zi /Od /GS /Gm- /fsanitize=address>
     )
 
     target_link_options(Dispenser PRIVATE
