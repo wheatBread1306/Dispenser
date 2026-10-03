@@ -1,5 +1,6 @@
 #pragma once
 
+#include <bit>
 #include <juce_dsp/juce_dsp.h>
 
 class CascadeAPF final

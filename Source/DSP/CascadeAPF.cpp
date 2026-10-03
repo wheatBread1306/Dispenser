@@ -18,14 +18,11 @@ namespace
         const float r = 1.0000000f + f * (0.6931472f + f * (0.2402265f + f * (0.0555041f + f * (0.0096181f + f *
             0.0013333f))));
 
-        union
-        {
-            float f;
-            int32_t i;
-        } u{};
-        u.f = r;
-        u.i += static_cast<int32_t>(i) << 23;
-        return u.f;
+        int32_t int_val = std::bit_cast<int32_t>(r);
+    
+        int_val += static_cast<int32_t>(i) << 23;
+    
+        return std::bit_cast<float>(int_val);
     }
 
     constexpr std::array driftTableL = {
