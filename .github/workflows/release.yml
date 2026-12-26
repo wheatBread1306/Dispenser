@@ -48,15 +48,15 @@ jobs:
         shell: pwsh
         run: |
           $out = 'build/Dispenser_artefacts/Release'
-          Compress-Archive "$out/VST3/DISPENSER.vst3", "$out/Standalone/DISPENSER.exe", LICENSE "Dispenser-$env:GITHUB_REF_NAME-Windows.zip"
+          Compress-Archive "$out/VST3/Dispenser.vst3", "$out/Standalone/Dispenser.exe", LICENSE "Dispenser-$env:GITHUB_REF_NAME-Windows.zip"
 
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |
           mkdir package
-          cp -R build/Dispenser_artefacts/Release/VST3/DISPENSER.vst3 build/Dispenser_artefacts/Release/Standalone/DISPENSER.app LICENSE package
-          codesign --force --deep --sign - package/DISPENSER.vst3 package/DISPENSER.app
-          lipo package/DISPENSER.vst3/Contents/MacOS/DISPENSER -verify_arch arm64 x86_64
+          cp -R build/Dispenser_artefacts/Release/VST3/Dispenser.vst3 build/Dispenser_artefacts/Release/Standalone/Dispenser.app LICENSE package
+          codesign --force --deep --sign - package/Dispenser.vst3 package/Dispenser.app
+          lipo package/Dispenser.vst3/Contents/MacOS/Dispenser -verify_arch arm64 x86_64
           ditto -c -k package "Dispenser-$GITHUB_REF_NAME-macOS.zip"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
