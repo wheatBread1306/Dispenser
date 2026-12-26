@@ -163,6 +163,17 @@ void DispenserAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     post.setGain(fastDecibelsToGain(postParam->load(std::memory_order_relaxed)));
     post.process(block);
 
+    // Check before the clipper, which can turn NaN and Inf into finite values
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+    {
+        if (FiniteCheck::hasNonFinite(buffer.getReadPointer(ch), buffer.getNumSamples()))
+        {
+            buffer.clear();
+            reset();
+            break;
+        }
+    }
+
     if (clipParam->load(std::memory_order_relaxed) > 0.5f)
         Clamper::process(block);
 }
