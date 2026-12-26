@@ -3,7 +3,7 @@ message(STATUS "CMAKE_VERSION: ${CMAKE_VERSION}")
 cmake_minimum_required(VERSION 3.28)
 
 # LANGUAGES に C を追加
-project(Dispenser VERSION 1.0.0 LANGUAGES C CXX)
+project(Dispenser VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,7 @@ FetchContent_MakeAvailable(JUCE)
 
 # オーディオプラグイン・ターゲットの追加
 juce_add_plugin(Dispenser
-        VERSION "1.0.0"
+        VERSION "1.1.0"
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
         NEEDS_MIDI_OUTPUT FALSE
