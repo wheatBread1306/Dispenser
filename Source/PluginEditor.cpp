@@ -15,7 +15,11 @@ DispenserAudioProcessorEditor::DispenserAudioProcessorEditor(DispenserAudioProce
 {
     setLookAndFeel(&lookAndFeel);
     addAndMakeVisible(panel);
-    setSize(550, 400);
+
+    setResizable(true, true);
+    setResizeLimits(BASE_WIDTH * 4 / 5, BASE_HEIGHT * 4 / 5, BASE_WIDTH * 3, BASE_HEIGHT * 3);
+    getConstrainer()->setFixedAspectRatio(static_cast<double>(BASE_WIDTH) / BASE_HEIGHT);
+    setSize(BASE_WIDTH, BASE_HEIGHT);
 }
 
 DispenserAudioProcessorEditor::~DispenserAudioProcessorEditor()
@@ -49,5 +53,7 @@ void DispenserAudioProcessorEditor::paint(juce::Graphics& g)
 
 void DispenserAudioProcessorEditor::resized()
 {
-    panel.setBounds(getLocalBounds());
+    // Lay out at the base size and scale the whole panel, so text and line widths scale too
+    panel.setBounds(0, 0, BASE_WIDTH, BASE_HEIGHT);
+    panel.setTransform(juce::AffineTransform::scale(static_cast<float>(getWidth()) / BASE_WIDTH));
 }

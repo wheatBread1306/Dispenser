@@ -29,6 +29,9 @@ public:
     void resized() override;
 
 private:
+    static constexpr int BASE_WIDTH = 550;
+    static constexpr int BASE_HEIGHT = 400;
+
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
     DispenserAudioProcessor& audioProcessor;
