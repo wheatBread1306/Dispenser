@@ -15,6 +15,7 @@
 #include "DSP/Manager.h"
 #include "Parameters/PluginParameters.h"
 #include "DSP/Clamper.h"
+#include "DSP/FiniteCheck.h"
 #include "DSP/Gain.h"
 
 //==============================================================================
