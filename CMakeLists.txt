@@ -96,7 +96,7 @@ if(MSVC)
     endif()
 
     target_compile_options(Dispenser PRIVATE
-            $<$<CONFIG:Release>:/fp:fast /Ox /Ob2 /Oi /Ot /GS /Gy /Zc:rvalueCast>
+            $<$<CONFIG:Release>:/Ox /Ob2 /Oi /Ot /GS /Gy /Zc:rvalueCast>
             $<$<CONFIG:Debug>:/MP /Zi /Od /GS /Gm- /fsanitize=address>
     )
 
@@ -118,7 +118,7 @@ else()
 
     # Release 時の最適化
     target_compile_options(Dispenser PRIVATE
-            $<$<CONFIG:Release>:-O3 -ffast-math -flto>
+            $<$<CONFIG:Release>:-O3 -flto>
     )
 
     target_link_options(Dispenser PRIVATE
@@ -131,6 +131,18 @@ else()
         )
     endif()
 endif()
+
+# 数学の高速化フラグは自前のソースにのみ適用（JUCEのモジュールは同じターゲット内でコンパイルされるため、ソース単位で指定）
+set_property(SOURCE
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        Source/GUI/Component/DispenserPanel.cpp
+        Source/GUI/LookAndFeel/DispenserLookAndFeel.cpp
+        Source/DSP/CascadeAPF.cpp
+        Source/DSP/Manager.cpp
+        APPEND PROPERTY COMPILE_OPTIONS
+        $<$<CONFIG:Release>:$<IF:$<BOOL:${MSVC}>,/fp:fast,-ffast-math>>
+)
 
 # バイナリリソース（WAVファイル）の追加設定
 #juce_add_binary_data(DispenserBinaryData
