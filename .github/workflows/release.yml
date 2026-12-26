@@ -1,0 +1,82 @@
+# git tag v1.0.0 && git push origin v1.0.0
+# The tag must match the project version in CMakeLists.txt.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest, name: macOS }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check tag matches version
+        shell: bash
+        run: |
+          version=$(sed -nE 's/^project\(Dispenser VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          rem The LLVM on the runner's PATH is too old for the MSVC standard library
+          set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%PATH%"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl || exit /b 1
+          cmake --build build || exit /b 1
+
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          cmake --build build --parallel
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = 'build/Dispenser_artefacts/Release'
+          Compress-Archive "$out/VST3/DISPENSER.vst3", "$out/Standalone/DISPENSER.exe", LICENSE "Dispenser-$env:GITHUB_REF_NAME-Windows.zip"
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir package
+          cp -R build/Dispenser_artefacts/Release/VST3/DISPENSER.vst3 build/Dispenser_artefacts/Release/Standalone/DISPENSER.app LICENSE package
+          codesign --force --deep --sign - package/DISPENSER.vst3 package/DISPENSER.app
+          lipo package/DISPENSER.vst3/Contents/MacOS/DISPENSER -verify_arch arm64 x86_64
+          ditto -c -k package "Dispenser-$GITHUB_REF_NAME-macOS.zip"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: Dispenser-*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" Dispenser-*.zip --title "$GITHUB_REF_NAME" --notes "" --verify-tag
