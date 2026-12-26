@@ -1,5 +1,7 @@
 #include "DispenserLookAndFeel.h"
 
+#include <algorithm>
+
 DispenserLookAndFeel::DispenserLookAndFeel()
 {
     setColour(juce::ResizableWindow::backgroundColourId, juce::Colour(0xff101416));
@@ -17,7 +19,7 @@ void DispenserLookAndFeel::drawRotarySlider(juce::Graphics& g, const int x, cons
                                             const float sliderPosProportional, const float rotaryStartAngle,
                                             const float rotaryEndAngle, juce::Slider& slider)
 {
-    const auto size = juce::jmin(width, height) - 10.0f;
+    const auto size = std::min(width, height) - 10.0f;
     auto centerX = x + width * 0.5f;
     auto centerY = y + height * 0.5f;
     const auto ringBounds = juce::Rectangle(size, size).withCentre({centerX, centerY});
