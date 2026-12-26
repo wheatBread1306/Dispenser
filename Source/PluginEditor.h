@@ -18,7 +18,8 @@
 //==============================================================================
 /**
 */
-class DispenserAudioProcessorEditor  : public juce::AudioProcessorEditor
+class DispenserAudioProcessorEditor  : public juce::AudioProcessorEditor,
+                                       private juce::Timer
 {
 public:
     explicit DispenserAudioProcessorEditor (DispenserAudioProcessor&);
@@ -31,6 +32,11 @@ public:
 private:
     static constexpr int BASE_WIDTH = 550;
     static constexpr int BASE_HEIGHT = 400;
+    static constexpr int BACKGROUND_FPS = 30;
+
+    void timerCallback() override;
+
+    const double animationStart = juce::Time::getMillisecondCounterHiRes();
 
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
