@@ -82,7 +82,7 @@ FORCE_INLINE void CascadeAPF::processFilterImpl(
             const float limitedFrequency = std::clamp(driftedFrequency, 20.0f, maxFrequency);
 
             const float x = limitedFrequency * freqToTanScaler;
-            const float g = x * (1.0f + (x * x) * 0.333333f);
+            const float g = juce::dsp::FastMathApproximations::tan(x);
 
             const float denominator = 1.0f + g * (g + k);
             const float invDenominator = 1.0f / denominator;
