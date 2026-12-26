@@ -95,6 +95,16 @@ The exact output layout can vary slightly by generator and platform.
 
 ### Apple (macOS)
 
+Pre-built VST3 and standalone binaries are available for macOS 11 or newer (Apple Silicon and Intel).
+
+They are not notarized, because that requires a paid Apple Developer membership. macOS may therefore refuse to open them after download. To allow them, remove the quarantine flag from the extracted files:
+
+```bash
+xattr -dr com.apple.quarantine Dispenser.vst3 Dispenser.app
+```
+
+To build from source instead, follow the steps below.
+
 Install Apple's lightweight command line tools and the build dependencies:
 
 ```bash
